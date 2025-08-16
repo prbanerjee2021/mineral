@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Mineral Block Valuation Dashboard</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        /* Custom Styles for a modern, bright look */
+        body {
+            background-color: #f0f4f8; /* Light blue-grey background */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+        }
+
+        .navbar {
+            background: linear-gradient(90deg, #0052D4, #4364F7, #6FB1FC);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            height: 100%;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #333;
+        }
+
+        .valuation-display {
+            background-color: #e6f7ff;
+            border-left: 5px solid #1890ff;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .valuation-display h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #003a8c;
+        }
+
+        .valuation-display p {
+            font-size: 1rem;
+            color: #555;
+            margin-bottom: 0;
+        }
+
+        .risk-low { color: #28a745; font-weight: bold; }
+        .risk-medium { color: #ffc107; font-weight: bold; }
+        .risk-high { color: #dc3545; font-weight: bold; }
+
+        .btn-primary {
+            background: #4364F7;
+            border-color: #4364F7;
+            padding: 10px 25px;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background: #0052D4;
+            border-color: #0052D4;
+        }
+
+        footer {
+            background-color: #343a40;
+            color: #f8f9fa;
+        }
+
+        #mineralImage {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 12px 12px 0 0;
+            border-bottom: 5px solid #4364F7;
+        }
+
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #4364F7;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none; /* Hidden by default */
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#"><i class="bi bi-gem"></i> GeoValuate AI</a>
+            <span class="navbar-text">
+                AI-Powered Mineral Block Valuation for Auctions
+            </span>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid">
+        <!-- Introduction Section -->
+        <div class="p-4 mb-4 bg-light rounded-3 shadow-sm">
+            <div class="container-fluid py-3">
+                <h1 class="display-5 fw-bold">Revolutionizing Mineral Auctions</h1>
+                <p class="col-md-10 fs-5">This AI/ML-driven platform analyzes complex geological, market, and historical data to generate optimal mineral block valuations. It ensures transparency, maximizes revenue, reduces manual errors, and aligns with National Mineral Policy reforms.</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Panel: Controls and Inputs -->
+            <div class="col-lg-4">
+                <div class="dashboard-card">
+                    <div class="card-header"><i class="bi bi-tools"></i> Valuation Controls</div>
+                    <div class="card-body">
+                        <form id="valuationForm">
+                            <div class="mb-3">
+                                <label for="blockSelector" class="form-label fw-bold">1. Select Mineral Block</label>
+                                <select class="form-select" id="blockSelector" required>
+                                    <option value="" selected disabled>-- Choose a block --</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="marketVolatility" class="form-label fw-bold">2. Adjust Market Volatility Factor</label>
+                                <input type="range" class="form-range" id="marketVolatility" min="0.8" max="1.5" step="0.05" value="1.0">
+                                <div class="d-flex justify-content-between">
+                                    <small>Stable Market</small>
+                                    <small>High Volatility</small>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="extractionTech" class="form-label fw-bold">3. Assumed Extraction Technology Level</label>
+                                <input type="range" class="form-range" id="extractionTech" min="0.7" max="1.3" step="0.05" value="1.0">
+                                <div class="d-flex justify-content-between">
+                                    <small>Basic Tech</small>
+                                    <small>Advanced Tech</small>
+                                </div>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-calculator-fill"></i> Generate Valuation Report
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Dashboard and Results -->
+            <div class="col-lg-8">
+                <div id="resultsPanel" class="d-none">
+                    <div class="dashboard-card">
+                        <img id="mineralImage" src="https://source.unsplash.com/featured/?mining" alt="Mineral Image">
+                        <div class="card-body">
+                            <h3 class="card-title mb-0" id="reportTitle">Valuation Report: Not Generated</h3>
+                            <p class="text-muted" id="reportSubtitle">Select a block and generate a report.</p>
+                            <hr>
+                            
+                            <div class="loader" id="loader"></div>
+
+                            <div id="reportContent">
+                                <!-- Valuation Summary -->
+                                <div class="valuation-display rounded mb-4">
+                                    <p class="mb-2">AI Recommended Valuation (INR)</p>
+                                    <h2 id="finalValuation">₹ 0 Cr.</h2>
+                                    <p id="valuationRange">Price Range: ₹ 0 Cr. - ₹ 0 Cr.</p>
+                                </div>
+
+                                <!-- Data and Analysis Tabs -->
+                                <ul class="nav nav-tabs nav-fill mb-3" id="myTab" role="tablist">
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link active" id="summary-tab" data-bs-toggle="tab" data-bs-target="#summary" type="button" role="tab" aria-controls="summary" aria-selected="true"><i class="bi bi-bar-chart-line-fill"></i> Summary</button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="geology-tab" data-bs-toggle="tab" data-bs-target="#geology" type="button" role="tab" aria-controls="geology" aria-selected="false"><i class="bi bi-geo-alt-fill"></i> Geological Data</button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="market-tab" data-bs-toggle="tab" data-bs-target="#market" type="button" role="tab" aria-controls="market" aria-selected="false"><i class="bi bi-graph-up-arrow"></i> Market &amp; Cost</button>
+                                    </li>
+                                </ul>
+                                <div class="tab-content" id="myTabContent">
+                                    <div class="tab-pane fade show active" id="summary" role="tabpanel" aria-labelledby="summary-tab">
+                                        <h4>Risk / Reward Analysis</h4>
+                                        <div class="row text-center">
+                                            <div class="col-6">
+                                                <div class="p-3 bg-light rounded">
+                                                    <h5>Risk Profile</h5>
+                                                    <p class="fs-4" id="riskProfile">N/A</p>
+                                                </div>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="p-3 bg-light rounded">
+                                                    <h5>Potential Revenue</h5>
+                                                    <p class="fs-4 text-success" id="potentialRevenue">₹ 0 Cr.</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <h5 class="mt-4">AI Insights:</h5>
+                                        <p id="aiInsights" class="text-muted fst-italic">Model insights will appear here...</p>
+                                    </div>
+                                    <div class="tab-pane fade" id="geology" role="tabpanel" aria-labelledby="geology-tab">
+                                        <h5>Satellite & Core Sample Data</h5>
+                                        <ul class="list-group">
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">Mineral Grade <span class="badge bg-primary rounded-pill" id="geoGrade"></span></li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">Estimated Reserve <span class="badge bg-primary rounded-pill" id="geoReserve"></span></li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">Average Extraction Depth <span class="badge bg-primary rounded-pill" id="geoDepth"></span></li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">Geological Certainty Index <span class="badge bg-primary rounded-pill" id="geoCertainty"></span></li>
+                                        </ul>
+                                    </div>
+                                    <div class="tab-pane fade" id="market" role="tabpanel" aria-labelledby="market-tab">
+                                         <h5>Market Trends & Cost Analysis</h5>
+                                        <ul class="list-group">
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">Last Auction Price (per Tonne) <span class="badge bg-info rounded-pill" id="marketLastPrice"></span></li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">Current Demand Index <span class="badge bg-info rounded-pill" id="marketDemand"></span></li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">Projected Extraction Cost (per Tonne) <span class="badge bg-warning text-dark rounded-pill" id="extractionCost"></span></li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">Estimated Gross Value <span class="badge bg-success rounded-pill" id="grossValue"></span></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                 <!-- Placeholder until a report is generated -->
+                <div id="placeholderPanel" class="text-center p-5 bg-white rounded-3 shadow-sm">
+                    <i class="bi bi-search-heart display-1 text-primary"></i>
+                    <h2 class="mt-3">Awaiting Analysis</h2>
+                    <p class="lead text-muted">Please select a mineral block and click "Generate Valuation Report" to view the AI-powered insights.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact and Footer -->
+    <footer class="text-center text-lg-start mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 col-md-12 mb-4 mb-md-0">
+                    <h5 class="text-uppercase">GeoValuate AI</h5>
+                    <p>
+                        A prototype for Coal India Limited, designed to bring transparency and efficiency to mineral block auctions through artificial intelligence.
+                    </p>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4 mb-md-0">
+                    <h5 class="text-uppercase">Contact</h5>
+                    <ul class="list-unstyled mb-0">
+                        <li>
+                            <p>For further inquiries, please email:</p>
+                            <a href="mailto:gnbecpl@gmail.com" class="text-white">gnbecpl@gmail.com</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4 mb-md-0">
+                    <h5 class="text-uppercase">Note</h5>
+                    <p>Prototype Development<br>Developed By Dr. P.R. Banerjee</p>
+                </div>
+            </div>
+        </div>
+        <div class="text-center p-3" style="background-color: rgba(0, 0, 0, 0.2);">
+            © 2024 GeoValuate AI: A Demonstration Project
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+    // --- DATA STORE (Simulating data from a database/API using XML as requested) ---
+    const mineralDataXML = `
+    <blocks>
+        <block id="JH-COAL-001" name="Jharia Coal Block C-1" mineral="Coal" location="Jharkhand">
+            <geological>
+                <grade>8.5</grade> <!-- High Grade Thermal Coal in % Ash -->
+                <reserve_tonnes>150000000</reserve_tonnes>
+                <depth_meters>250</depth_meters>
+                <certainty>0.92</certainty> <!-- High Certainty -->
+            </geological>
+            <market>
+                <last_auction_price_tonne>4500</last_auction_price_tonne>
+                <demand_index>1.15</demand_index> <!-- High Demand -->
+            </market>
+        </block>
+        <block id="OR-BXT-004" name="Gandhamardan Bauxite Deposit" mineral="Bauxite" location="Odisha">
+            <geological>
+                <grade>48.2</grade> <!-- Metallurgical Grade in % Al2O3 -->
+                <reserve_tonnes>20000000</reserve_tonnes>
+                <depth_meters>50</depth_meters> <!-- Shallow deposit -->
+                <certainty>0.85</certainty>
+            </geological>
+            <market>
+                <last_auction_price_tonne>1800</last_auction_price_tonne>
+                <demand_index>1.05</demand_index>
+            </market>
+        </block>
+        <block id="RJ-LST-012" name="Chittorgarh Limestone Belt" mineral="Limestone" location="Rajasthan">
+            <geological>
+                <grade>95.5</grade> <!-- Cement Grade in % CaCO3 -->
+                <reserve_tonnes>500000000</reserve_tonnes>
+                <depth_meters>80</depth_meters>
+                <certainty>0.95</certainty>
+            </geological>
+            <market>
+                <last_auction_price_tonne>350</last_auction_price_tonne>
+                <demand_index>0.98</demand_index> <!-- Stable Demand -->
+            </market>
+        </block>
+        <block id="KA-IRON-007" name="Bellary Iron Ore Mine" mineral="Iron Ore" location="Karnataka">
+            <geological>
+                <grade>63.1</grade> <!-- High Grade in % Fe -->
+                <reserve_tonnes>85000000</reserve_tonnes>
+                <depth_meters>180</depth_meters>
+                <certainty>0.88</certainty>
+            </geological>
+            <market>
+                <last_auction_price_tonne>6200</last_auction_price_tonne>
+                <demand_index>1.25</demand_index> <!-- Very High Demand -->
+            </market>
+        </block>
+        <block id="MP-COP-002" name="Malanjkhand Copper Deposit" mineral="Copper" location="Madhya Pradesh">
+            <geological>
+                <grade>0.8</grade> <!-- % Cu -->
+                <reserve_tonnes>30000000</reserve_tonnes>
+                <depth_meters>400</depth_meters> <!-- Deep deposit -->
+                <certainty>0.75</certainty> <!-- Medium certainty -->
+            </geological>
+            <market>
+                <last_auction_price_tonne>650000</last_auction_price_tonne> <!-- Price per tonne of metal, not ore -->
+                <demand_index>1.10</demand_index>
+            </market>
+        </block>
+    </blocks>
+    `;
+
+    let parsedMineralData = [];
+
+    // --- UTILITY FUNCTIONS ---
+    function parseXMLData(xmlString) {
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(xmlString, "text/xml");
+        const blocks = xmlDoc.getElementsByTagName("block");
+        const data = [];
+
+        for (let i = 0; i < blocks.length; i++) {
+            const block = blocks[i];
+            const geo = block.getElementsByTagName("geological")[0];
+            const mkt = block.getElementsByTagName("market")[0];
+            
+            data.push({
+                id: block.getAttribute("id"),
+                name: block.getAttribute("name"),
+                mineral: block.getAttribute("mineral"),
+                location: block.getAttribute("location"),
+                geological: {
+                    grade: parseFloat(geo.getElementsByTagName("grade")[0].textContent),
+                    reserve: parseInt(geo.getElementsByTagName("reserve_tonnes")[0].textContent),
+                    depth: parseInt(geo.getElementsByTagName("depth_meters")[0].textContent),
+                    certainty: parseFloat(geo.getElementsByTagName("certainty")[0].textContent)
+                },
+                market: {
+                    lastPrice: parseInt(mkt.getElementsByTagName("last_auction_price_tonne")[0].textContent),
+                    demand: parseFloat(mkt.getElementsByTagName("demand_index")[0].textContent)
+                }
+            });
+        }
+        return data;
+    }
+
+    function populateSelector(data) {
+        const selector = document.getElementById('blockSelector');
+        data.forEach(block => {
+            const option = document.createElement('option');
+            option.value = block.id;
+            option.textContent = `${block.name} (${block.mineral})`;
+            selector.appendChild(option);
+        });
+    }
+    
+    // --- SIMULATED AI/ML MODEL ---
+    function runValuationModel(blockData, userInputs) {
+        // This function simulates a predictive model. In a real-world scenario, this would be
+        // an API call to a backend running a trained model (e.g., Python with Scikit-learn/TensorFlow).
+        
+        const { geological, market, mineral } = blockData;
+        
+        // Base valuation factors (these would be learned by a real ML model)
+        const basePricePerTonne = market.lastPrice;
+        const gradeWeight = mineral === "Copper" ? 5.0 : 1.5;
+        const depthCostFactor = 0.001; // Cost increases with depth
+        const reserveScaleFactor = 0.95; // Economy of scale for large reserves
+
+        // 1. Calculate Geological Score (0-2)
+        let gradeScore = (geological.grade / 50) * gradeWeight; // Normalize grade effect
+        let depthScore = 1 - (geological.depth * depthCostFactor);
+        let geologicalScore = (gradeScore + depthScore) * geological.certainty;
+        
+        // 2. Calculate Market Score (0-2)
+        let marketScore = market.demand * userInputs.volatility;
+
+        // 3. Calculate Projected Price per Tonne
+        let projectedPricePerTonne = basePricePerTonne * ((geologicalScore + marketScore) / 2);
+
+        // 4. Calculate Extraction Cost
+        const baseExtractionCost = geological.depth * 150 + 500; // Base cost on depth
+        const finalExtractionCost = baseExtractionCost / userInputs.techLevel; // Better tech reduces cost
+
+        // 5. Final Valuation
+        const grossValue = projectedPricePerTonne * geological.reserve;
+        const totalExtractionCost = finalExtractionCost * geological.reserve;
+        const netValue = grossValue - totalExtractionCost;
+        
+        // 6. Risk/Reward Analysis
+        let riskScore = (1 / geological.certainty) + (userInputs.volatility - 1);
+        let riskProfile;
+        if (riskScore < 1.1) riskProfile = "Low";
+        else if (riskScore < 1.3) riskProfile = "Medium";
+        else riskProfile = "High";
+
+        // 7. AI Insights
+        let insight = `The valuation is strongly influenced by the high demand index (${market.demand}) and favorable geological certainty (${geological.certainty * 100}%). `;
+        if (depthScore < 0.8) {
+            insight += `The extraction depth of ${geological.depth}m presents a significant cost factor. `;
+        }
+        if (userInputs.volatility > 1.2) {
+            insight += `High market volatility introduces considerable price risk.`;
+        } else {
+            insight += `Stable market conditions support this valuation.`;
+        }
+
+        return {
+            recommendedPrice: netValue,
+            priceRange: {
+                low: netValue * 0.85,
+                high: netValue * 1.15
+            },
+            risk: riskProfile,
+            revenue: grossValue,
+            costs: {
+                perTonne: finalExtractionCost,
+                total: totalExtractionCost
+            },
+            inputs: {
+                geological,
+                market
+            },
+            aiInsightText: insight,
+        };
+    }
+
+    // --- UI UPDATE FUNCTIONS ---
+    function formatCurrency(value) {
+        if (value > 1e7) {
+            return `₹ ${(value / 1e7).toFixed(2)} Cr.`;
+        } else if (value > 1e5) {
+            return `₹ ${(value / 1e5).toFixed(2)} Lakh`;
+        } else {
+            return `₹ ${value.toLocaleString('en-IN')}`;
+        }
+    }
+
+    function displayReport(results, blockInfo) {
+        document.getElementById('reportTitle').textContent = `Valuation Report: ${blockInfo.name}`;
+        document.getElementById('reportSubtitle').textContent = `${blockInfo.mineral} Block in ${blockInfo.location}`;
+        
+        const mineralImage = document.getElementById('mineralImage');
+        // Use a dynamic image service for different minerals
+        mineralImage.src = `https://source.unsplash.com/800x400/?${blockInfo.mineral.toLowerCase().replace(' ', '')},mine`;
+
+        // Summary
+        document.getElementById('finalValuation').textContent = formatCurrency(results.recommendedPrice);
+        document.getElementById('valuationRange').textContent = `Price Range: ${formatCurrency(results.priceRange.low)} - ${formatCurrency(results.priceRange.high)}`;
+        
+        const riskProfileEl = document.getElementById('riskProfile');
+        riskProfileEl.textContent = results.risk;
+        riskProfileEl.className = `fs-4 risk-${results.risk.toLowerCase()}`;
+
+        document.getElementById('potentialRevenue').textContent = formatCurrency(results.revenue);
+        document.getElementById('aiInsights').textContent = results.aiInsightText;
+
+        // Geological Data
+        document.getElementById('geoGrade').textContent = `${results.inputs.geological.grade} %`;
+        document.getElementById('geoReserve').textContent = `${(results.inputs.geological.reserve / 1e6).toFixed(2)} Million Tonnes`;
+        document.getElementById('geoDepth').textContent = `${results.inputs.geological.depth} m`;
+        document.getElementById('geoCertainty').textContent = `${(results.inputs.geological.certainty * 100).toFixed(0)} %`;
+
+        // Market Data
+        document.getElementById('marketLastPrice').textContent = `₹ ${results.inputs.market.lastPrice.toLocaleString('en-IN')}`;
+        document.getElementById('marketDemand').textContent = `${results.inputs.market.demand} ( > 1 is high demand)`;
+        document.getElementById('extractionCost').textContent = formatCurrency(results.costs.perTonne);
+        document.getElementById('grossValue').textContent = formatCurrency(results.revenue);
+
+        // Show results panel
+        document.getElementById('reportContent').style.display = 'block';
+        document.getElementById('loader').style.display = 'none';
+    }
+
+
+    // --- EVENT LISTENERS ---
+    document.addEventListener('DOMContentLoaded', () => {
+        parsedMineralData = parseXMLData(mineralDataXML);
+        populateSelector(parsedMineralData);
+    });
+
+    document.getElementById('valuationForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const blockId = document.getElementById('blockSelector').value;
+        if (!blockId) {
+            alert('Please select a mineral block.');
+            return;
+        }
+
+        // Hide placeholder, show results panel and loader
+        document.getElementById('placeholderPanel').classList.add('d-none');
+        const resultsPanel = document.getElementById('resultsPanel');
+        resultsPanel.classList.remove('d-none');
+        document.getElementById('reportContent').style.display = 'none';
+        document.getElementById('loader').style.display = 'block';
+        resultsPanel.scrollIntoView({ behavior: 'smooth' });
+
+        const selectedBlock = parsedMineralData.find(b => b.id === blockId);
+        
+        const userInputs = {
+            volatility: parseFloat(document.getElementById('marketVolatility').value),
+            techLevel: parseFloat(document.getElementById('extractionTech').value)
+        };
+        
+        // Simulate API call delay
+        setTimeout(() => {
+            const valuationResults = runValuationModel(selectedBlock, userInputs);
+            displayReport(valuationResults, selectedBlock);
+        }, 1500); // 1.5 second delay to simulate processing
+    });
+
+    </script>
+</body>
+</html>
